@@ -1,0 +1,103 @@
+/* ClinicBook prototype styles. Colors are tokens so light/dark both work. */
+:root {
+  --ink: #1d2a33;
+  --ink-soft: #52626d;
+  --surface: #fbfcfc;
+  --panel: #edf2f3;
+  --line: #d3dde0;
+  --accent: #23735a;        /* health-center green */
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefe7;
+  --tag: #7a4b9c;           /* requirement tag colour */
+  --tag-soft: #efe6f6;
+  --demo: #f3d36b;          /* demo toolbar "tape" */
+  --demo-ink: #3a2e05;
+  --danger: #b3261e;
+  --radius-s: 6px;
+  --radius-l: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e4ecef; --ink-soft: #9fb0b8; --surface: #142026; --panel: #1c2b33;
+    --line: #2d3f48; --accent: #5cc49d; --accent-ink: #0b1e17; --accent-soft: #1d3a30;
+    --tag: #c9a4e8; --tag-soft: #2f2440; --demo: #8a7420; --demo-ink: #fff6d6;
+    --danger: #ff8a80; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 1rem; line-height: 1.55; color: var(--ink); background: var(--surface);
+}
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .4rem; }
+h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+p { margin: 0 0 .75rem; max-width: 70ch; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Demo toolbar styled as caution tape so nobody mistakes it for the product */
+.demo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+  padding: .45rem 1rem; font-size: .85rem; color: var(--demo-ink);
+  background: repeating-linear-gradient(135deg, var(--demo) 0 18px, color-mix(in srgb, var(--demo) 82%, #000) 18px 36px);
+}
+.demo-badge { font-weight: 700; background: var(--demo-ink); color: var(--demo); padding: .1rem .5rem; border-radius: var(--radius-s); }
+.demo-item { display: flex; align-items: center; gap: .4rem; background: color-mix(in srgb, var(--demo) 85%, #fff); padding: .15rem .5rem; border-radius: var(--radius-s); }
+.demo-item input[type="datetime-local"] { font: inherit; font-size: .8rem; }
+.demo-btn { font: inherit; font-size: .8rem; border: 1px solid var(--demo-ink); background: transparent; color: var(--demo-ink); border-radius: var(--radius-s); padding: .15rem .55rem; cursor: pointer; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.2rem; color: var(--ink); text-decoration: none; }
+.brand-mark { width: 22px; height: 22px; background: var(--accent);
+  clip-path: polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+.user-box { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.role-pill { background: var(--accent-soft); color: var(--ink); padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; }
+
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 90px); }
+.layout.no-nav { grid-template-columns: 1fr; }
+.sidenav { background: var(--panel); padding: 1rem .75rem; display: flex; flex-direction: column; gap: .25rem; }
+.sidenav a { display: block; padding: .5rem .75rem; border-radius: var(--radius-s); color: var(--ink); text-decoration: none; }
+.sidenav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.sidenav .nav-sep { border-top: 1px solid var(--line); margin: .75rem 0 .5rem; }
+main { padding: 1.75rem clamp(1rem, 4vw, 2.5rem); max-width: 1100px; }
+main:focus { outline: none; }
+
+.btn { font: inherit; border-radius: var(--radius-s); padding: .5rem 1rem; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn-quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+
+/* Login */
+.login { max-width: 560px; margin: 2rem auto; }
+.uni-frame { border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+.uni-head { background: var(--ink); color: var(--surface); padding: .9rem 1.25rem; font-weight: 700; }
+.uni-body { padding: 1.25rem; }
+.account-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
+.account-list button { width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); padding: .65rem .9rem; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; }
+.account-list button:hover { border-color: var(--accent); }
+.account-list small { color: var(--ink-soft); }
+.note { color: var(--ink-soft); font-size: .9rem; }
+
+/* Empty feature slots, replaced by real features after the SRS is final */
+.slot { border: 2px dashed var(--line); border-radius: var(--radius-l); padding: 1.25rem; margin: 1rem 0; }
+.slot h2 { margin-top: 0; }
+
+/* Requirement tags: visible proof of traceability for the TA */
+.req-tag { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--tag); background: var(--tag-soft); border: 1px solid var(--tag); border-radius: 4px; padding: 0 .35rem; margin-left: .4rem; vertical-align: middle; text-decoration: none; }
+body.hide-tags .req-tag { display: none; }
+
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.table-wrap { overflow-x: auto; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel); }
+.status-open { color: var(--ink-soft); }
+
+.toast { position: fixed; bottom: 1rem; right: 1rem; background: var(--ink); color: var(--surface); padding: .65rem 1rem; border-radius: var(--radius-s); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: none; }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidenav { flex-direction: row; flex-wrap: wrap; }
+  .sidenav .nav-sep { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }

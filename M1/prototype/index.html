@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClinicBook – Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Demo toolbar: only for the instructor/TA demonstration, not part of the real system -->
+  <div class="demo-bar" role="region" aria-label="Prototype demo tools">
+    <span class="demo-badge">Prototype</span>
+    <label class="demo-item">Simulated time
+      <input type="datetime-local" id="sim-clock">
+    </label>
+    <button type="button" class="demo-btn" id="clock-now">Use real time</button>
+    <label class="demo-item demo-check">
+      <input type="checkbox" id="toggle-tags" checked> Show requirement tags
+    </label>
+    <button type="button" class="demo-btn" id="reset-data">Reset demo data</button>
+  </div>
+
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>ClinicBook</a>
+    <div class="user-box">
+      <span id="user-name"></span>
+      <span class="role-pill" id="user-role"></span>
+      <button type="button" class="btn btn-quiet" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <div class="layout" id="layout">
+    <nav class="sidenav" id="sidenav" aria-label="Main" hidden></nav>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
