@@ -8,22 +8,12 @@ Requirements Engineering (INCS508), Winter 2026, German International University
 
 | Student ID | Full name | GitHub username |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| 16009345 | Fares Yasser | Faress2006 |
+| 16004021 | Ziad Mohamed | Ziad-mohamed-16004021 |
+| 16001342 | Adam Mohamed | adammohamed16001342 |
+| 13006837 | Marwan | 1-Alpha-1 |
+| 16010245 | Mohamed Gamal | Mohamedabdelmohsen16010245 |
 
-## Repository structure
+## How to run the prototype
 
-```
-README.md          ← this file
-AI-USE.md          ← log of all AI use
-M1/
-  SRS.md           ← Software Requirements Specification (written by the team, no AI)
-  prototype/       ← vibe-coded prototype (see M1/prototype/HOW-TO-RUN.md)
-```
-
-## Milestone 1
-
-- SRS: [`M1/SRS.md`](M1/SRS.md)
-- Prototype: [`M1/prototype/`](M1/prototype/) – open `index.html` in a browser. Full instructions in [`HOW-TO-RUN.md`](M1/prototype/HOW-TO-RUN.md).
+Open M1/prototype/index.html in any browser. See M1/prototype/HOW-TO-RUN.md for full instructions.
