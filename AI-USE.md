@@ -2,7 +2,7 @@
 
 This file records every use of AI in this project, as required by the Milestone 1 guidelines.
 
-**Statement:** No AI tool was used to generate, draft, rewrite, or paraphrase any part of the SRS (M1/SRS.md). All features and requirements were written by the team members. AI was used for project planning, the prototype, and (with TA approval) a feedback-only review of the SRS.
+**Statement:** No AI tool was used to generate, draft, rewrite, or paraphrase any part of the SRS (M1/SRS.md). All features and requirements were written by the team members. AI was used for project planning and  the prototype 
 
 | # | Date | Tool | Team member | Purpose | Output produced | How verified, tested, and modified |
 |---|---|---|---|---|---|---|
