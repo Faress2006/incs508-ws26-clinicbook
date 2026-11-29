@@ -35,4 +35,31 @@ with a link to the page that demonstrates it and a short note on how to demonstr
 No real emails or SMS are sent. Anything the system would send appears under **Sent messages (simulated)**.
 
 ## Demonstration walkthrough
-_To be completed once the features are built: one short scenario per feature F1–F5._
+
+### F1: Appointment Booking (Fares)
+1. Log in as Lena Fischer
+2. Click Book Appointment, select General Physician, pick a slot
+3. Review panel shows date, time, type, clinician
+4. Click Confirm Booking
+
+### F2: Appointment Confirmation (Ziad)
+1. After booking, confirmation screen shows reference number and details
+2. Check Sent Messages for the confirmation email
+3. Check "Simulate email failure" in demo bar, book again, yellow banner appears but booking stays
+
+### F3: Appointment Reminders (Adam)
+1. Book an appointment 3 days ahead
+2. Change simulated time to 48 hours before the appointment, wait 2 seconds, check Sent Messages for reminder
+3. Change simulated time to 2 hours before, second reminder appears
+
+### F4: Cancellation Management (Marwan)
+1. Go to My Appointments, click Cancel on an appointment more than 24 hours away, cancellation confirmed
+2. Set simulated clock to less than 24 hours before, Cancel button shows "Contact reception"
+3. After canceling, go to Book Appointment, the slot is available again
+
+### F5: Account Privacy (Mohamed Gamal)
+1. Try to open any page without logging in, redirected to login
+2. Log in as Lena, book a psychologist appointment, log out
+3. Log in as Jana Novak (reception), psychologist appointment shows "Confidential"
+4. Log in as Eva Lindgren, sees full counseling details
+5. Log in as Dr. Haddad, sees only his own appointments
