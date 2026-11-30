@@ -281,4 +281,4 @@ R15: ClinicBook must work with the university login service and MediDesk without
 | R12 | C | Login page | The patient must sign in with a university login before they can book or use the system. |
 | R13 | C | My Appointments | Each patient sees only their own bookings. |
 | R14 | NFR | Reception Schedule, | Reception sees appointments as "Confidential" |
-| R15 | C | Login page, MediDesk sync demo panel | ClinicBook connects to a simulated university login and a simulated MediDesk sync  and no medical records are shown. |
+| R15 | C | Login page, MediDesk sync  | ClinicBook connects to a simulated university login and a simulated MediDesk sync  . |
