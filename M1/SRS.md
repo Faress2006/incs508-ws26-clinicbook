@@ -253,8 +253,8 @@ R15: ClinicBook must work with the university login service and MediDesk without
 | R04 | FR | Confirmation + emails | They get number and an email away (BG1). |
 | R05 | FR | Patients managing their registration | Patients can check their appointment online instead of calling (BG1, BG3). |
 | R06 | NFR | Reliability + email problems | If the email does not work, the booking is still saved. |
-| R07 | FR | Business Goal BG2 (Reduce No-Shows) | The 48h reminder comes before the 24h cancel limit, so the patient still has time to cancel online and give the slot to someone else. |
-| R08 | FR | Business Goal BG2 (Reduce No-Shows) | A last reminder on the same day for people who forget. |
+| R07 | FR | Reduce No-Shows | The 48h reminder comes before the 24h cancel limit, so the patient still has time to cancel online and give the slot to someone else. |
+| R08 | FR | Reduce No-Shows) | A last reminder on the same day for people who forget. |
 | R09 | FR | Reminders vs. cancellations | If the patient cancels, they should not get a reminder for it. |
 | R10 | FR | Cancel rule + reception workload (BG1) | Uses the 24h rule. After that, the patient has to go to reception. |
 | R11 | FR | Using slots well  | When someone cancels, the slot is free again for another patient. |
