@@ -257,10 +257,10 @@ R15: ClinicBook must work with the university login service and MediDesk without
 | R08 | FR | Business Goal BG2 (Reduce No-Shows) | A last reminder on the same day for people who forget. |
 | R09 | FR | Reminders vs. cancellations | If the patient cancels, they should not get a reminder for it. |
 | R10 | FR | Cancel rule + reception workload (BG1) | Uses the 24h rule. After that, the patient has to go to reception. |
-| R11 | FR | Using slots well (BG1, BG3) | When someone cancels, the slot is free again for another patient. |
+| R11 | FR | Using slots well  | When someone cancels, the slot is free again for another patient. |
 | R12 | C | Case rule: university login | The case study says patients must use their university account, and this requirement is that rule. |
-| R13 | C | User roles (BG4) | Each user (patient, reception, clinician) only sees what is for their role. |
-| R14 | NFR | Counseling privacy (BG4) | Counseling appointments are private, so staff who don't need them can't see them. |
+| R13 | C | User roles  | Each user (patient, reception, clinician) only sees what is for their role. |
+| R14 | NFR | Counseling privacy  | Counseling appointments are private, so staff who don't need them can't see them. |
 | R15 | C | Case rule: MediDesk + IT | The case says ClinicBook must work with MediDesk and the university login and not show medical records. |
 
 ### C.2 Prototype Traceability Matrix (our requirements vs. Prototype)
@@ -276,7 +276,7 @@ R15: ClinicBook must work with the university login service and MediDesk without
 | R07 | FR | Sent Messages / My reminders | A reminder email is shown 48 hours before the appointment, |
 | R08 | FR | Sent Messages / My reminders | A second reminder is shown 2 hours before the appointment. |
 | R09 | FR | My Appointments, My reminders | After canceling, the appointment disappears from My Appointments. |
-| R10 | FR | My Appointments → Last cancellation | The patient can cancel online until 24 hours before the appointment. After that, they should  told to contact reception. |
+| R10 | FR | My Appointments / Last cancellation | The patient can cancel online until 24 hours before the appointment. After that, they should  told to contact reception. |
 | R11 | FR | Book Appointment | After a cancellation, the slot is back in the list |
 | R12 | C | Login page | The patient must sign in with a university login before they can book or use the system. |
 | R13 | C | My Appointments | Each patient sees only their own bookings. |
