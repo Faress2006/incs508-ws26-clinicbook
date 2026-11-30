@@ -1,12 +1,16 @@
-# SRS
+# Software Requirements Specification
 
-**for ClinicBook**
+for
 
-| Document | Details |
-|---|---|
-| Version | 1.1 |
-| Date | 26 November 2026 |
-| Members | (Fares, Ziad, Adam, Marwan, Mohamed Gamal) |
+## ClinicBook
+
+Version 1.1
+
+Prepared by Fares, Ziad, Adam, Marwan, Mohamed Gamal
+
+German International University (GIU)
+
+26 November 2026
 
 ## Table of Contents
 
@@ -27,7 +31,7 @@
   - 3.1 User Interfaces
   - 3.2 Software Interfaces
   - 3.3 Communications Interfaces
-- 4\. System Features & Requirements Specification
+- 4\. System Features
   - 4.1 Feature Breakdown & Stimulus/Response Sequences
     - Feature 1: Appointment Booking
     - Feature 2: Appointment Confirmation
@@ -43,7 +47,7 @@
 
 ## Revision History
 
-| Name | Date | Reason for Changes | Version |
+| Name | Date | Reason For Changes | Version |
 |---|---|---|---|
 | ClinicBook Project Team | 26 Nov 2026 | First draft, based on the ClinicBook case study. | 1.0 |
 | ClinicBook Project Team | 30 Nov 2026 | Removed sections 3.2, 5.1–5.4 and 6; fixed Appendix C and section numbering; added feature priorities; restored BG references in C.1. | 1.1 |
@@ -154,7 +158,7 @@ ClinicBook has its own database that saves booking numbers, reminder times and u
 
 All data between the browser, the server and our services must be sent over HTTPS. Emails go to the patient's university email. If an email fails, the booking still counts and the patient sees a message on the screen.
 
-## 4. System Features & Requirements Specification
+## 4. System Features
 
 We have exactly 15 requirements (R01 to R15), devided  into five features, one per team member. Each has its own ID, a type (FR, NFR or C), and is written so it can be tested.
 
