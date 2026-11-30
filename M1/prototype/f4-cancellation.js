@@ -10,7 +10,7 @@
   CB.Views["cancel-result"] = function (u) {
     var lastCancel = CB.Store.get("lastCancel", null);
 
-    if (!lastCancel) {
+       if (!lastCancel || (lastCancel.userId && lastCancel.userId !== u.id)) {
       return "<h1>Cancellation " + CB.reqTag("R10") + "</h1>" +
         '<p class="note">No recent cancellation. Go to <a href="#my-appointments">My Appointments</a> to cancel an appointment.</p>';
     }
@@ -82,18 +82,23 @@
     }
 
     // Store cancel info for the result page (the main handler does the actual cancel)
-    CB.Store.set("lastCancel", {
+        var info = {
       blocked: false,
+      userId: CB.currentUser().id,
       date: target.date,
       time: target.time,
       ref: target.bookingRef,
       type: type ? type.name : target.typeId
-    });
+    };
 
-    // Let the main handler run, then redirect
+    // Let the main handler run, then redirect only if the slot was really released
     setTimeout(function () {
-      location.hash = "#cancel-result";
-      CB.render();
+      var now = CB.Store.get("slots", []).filter(function (s) { return s.id === cancelId; })[0];
+      if (now && !now.booked) {
+        CB.Store.set("lastCancel", info);
+        location.hash = "#cancel-result";
+        CB.render();
+      }
     }, 100);
   }, true); // use capture so this runs before the main handler for blocked cases
 
