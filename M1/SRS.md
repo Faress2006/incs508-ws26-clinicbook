@@ -50,7 +50,7 @@ German International University (GIU)
 | Name | Date | Reason For Changes | Version |
 |---|---|---|---|
 | ClinicBook Project Team | 26 Nov 2026 | First draft, based on the ClinicBook case study. | 1.0 |
-| ClinicBook Project Team | 30 Nov 2026 | Removed sections 3.2, 5.1–5.4 and 6; fixed Appendix C and section numbering; added feature priorities; 
+| ClinicBook Project Team | 30 Nov 2026 | Removed sections 3.2, 5.1–5.4 and 6; fixed Appendix C and section numbering; added feature priorities.| 1.1 |
 ## 1. Introduction
 
 ### 1.1 Purpose
