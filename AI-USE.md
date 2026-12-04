@@ -2,7 +2,7 @@
 
 This file records every use of AI in this project, as required by the Milestone 1 guidelines.
 
-**Statement:** No AI tool was used to generate, draft, rewrite, or paraphrase any part of the SRS (M1/SRS.md). All features and requirements were written by the team members. AI was used for project planning and  the prototype 
+**Statement:** No AI tool was used to generate, draft, rewrite, or paraphrase any part of the SRS (M1/SRS.md). All features and requirements were written by the team members. AI was used for project planning, the prototype, a feedback-only review of the Milestone 1 SRS (approved by the TA), and converting the final Milestone 1 SRS from Word to Markdown.
 
 | # | Date | Tool | Team member | Purpose | Output produced | How verified, tested, and modified |
 |---|---|---|---|---|---|---|
@@ -14,3 +14,13 @@ This file records every use of AI in this project, as required by the Milestone 
 | 6 | 2026-11-27 | Cursor | Marwan | Built F4 Cancellation Management feature (R10, R11). | f4-cancellation.js and script tag in index.html. Commit 01dba77. | Tested as Lena Fischer: cancel >24h worked and slot released. Simulated clock <24h showed Contact Reception message. |
 | 7 | 2026-11-29 | ChatGPT (OpenAI) | Ziad Mohamed | Built F2 Appointment Confirmation feature (R04, R05, R06). | f2-confirmation.js with booking confirmation screen and email failure handling | Tested by booking appointment, checking confirmation screen, viewing My Appointments, testing email failure simulation. Booking stays confirmed when email fails. |
 | 8 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Fixed two bugs in F4 (f4-cancellation.js): cancellation page shown when the patient pressed "Cancel" in the confirm pop-up, and Last cancellation visible to other patients. | Small edits to f4-cancellation.js. | Tested: cancel with OK shows the cancellation page, cancel with "Cancel" keeps the appointment, another patient sees "No recent cancellation". |
+| 9 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Feedback-only review of the Milestone 1 SRS (approved by the TA). | Comments on structure, typos, PDRE issues and traceability gaps. No SRS text was written or rewritten by AI. | The team made every fix in their own words. |
+| 10 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Converted the final Milestone 1 SRS from Word to Markdown. | Format conversion only, no wording changed. | Checked SRS.md on GitHub against the Word file. |
+
+## Milestone 2
+
+| # | Date | Tool | Team member | Purpose | Output produced | How verified, tested, and modified |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-04 | Claude (Claude Code) | Fares Yasser | Created the Itr2 branch from Itr1 and renamed M1 to M2; updated this log. | Itr2 branch with M2/ folder; this AI-USE update. No SRS content was changed. | Checked on GitHub that Itr1 is unchanged and that M2/SRS.md is identical to M1/SRS.md. |
+| 2 | 2026-12-04 | Claude (claude.ai) | Fares Yasser | Feedback-only check of the first Milestone 2 SRS draft (approved by the TA). | List of problems: deleted requirements not keeping original text, an untagged changed requirement, scope contradiction with the case, PDRE issues. No SRS text was written, rewritten, or tagged by AI. | The team decides and makes every change in their own words. |
+| 3 | 2026-12-04 | Claude (claude.ai) | Fares Yasser | Feedback-only check of the second Milestone 2 SRS draft (approved by the TA). | Confirmed the content was unchanged from the first draft, so the same problems remain. No SRS text was written, rewritten, or tagged by AI. | The team decides and makes every change in their own words. |
