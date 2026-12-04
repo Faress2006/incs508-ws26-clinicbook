@@ -14,8 +14,7 @@ This file records every use of AI in this project, as required by the Milestone 
 | 6 | 2026-11-27 | Cursor | Marwan | Built F4 Cancellation Management feature (R10, R11). | f4-cancellation.js and script tag in index.html. Commit 01dba77. | Tested as Lena Fischer: cancel >24h worked and slot released. Simulated clock <24h showed Contact Reception message. |
 | 7 | 2026-11-29 | ChatGPT (OpenAI) | Ziad Mohamed | Built F2 Appointment Confirmation feature (R04, R05, R06). | f2-confirmation.js with booking confirmation screen and email failure handling | Tested by booking appointment, checking confirmation screen, viewing My Appointments, testing email failure simulation. Booking stays confirmed when email fails. |
 | 8 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Fixed two bugs in F4 (f4-cancellation.js): cancellation page shown when the patient pressed "Cancel" in the confirm pop-up, and Last cancellation visible to other patients. | Small edits to f4-cancellation.js. | Tested: cancel with OK shows the cancellation page, cancel with "Cancel" keeps the appointment, another patient sees "No recent cancellation". |
-| 9 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Feedback-only review of the Milestone 1 SRS (approved by the TA). | Comments on structure, typos, PDRE issues and traceability gaps. No SRS text was written or rewritten by AI. | The team made every fix in their own words. |
-| 10 | 2026-11-30 | Claude (claude.ai) | Fares Yasser | Converted the final Milestone 1 SRS from Word to Markdown. | Format conversion only, no wording changed. | Checked SRS.md on GitHub against the Word file. |
+
 
 ## Milestone 2
 
