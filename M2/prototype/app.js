@@ -83,6 +83,8 @@
     clinician: [["#clinician-home", "My schedule"]]
   };
   var SHARED_NAV = [["#trace", "Requirement traceability"], ["#outbox", "Sent messages (simulated)"]];
+  // Pages a role may open by link even though they are not in its menu (B: change, D: reception info)
+  var EXTRA_ROUTES = { patient: ["#change-appointment", "#cannot-change-online"] };
 
   function renderNav(user, route) {
     var nav = document.getElementById("sidenav");
@@ -262,7 +264,7 @@
   /* ---------- Router ---------- */
   function render() {
     var user = currentUser();
-    var route = location.hash || "";
+    var route = (location.hash || "").split("?")[0];   // "#change-appointment?slot=x" → "#change-appointment"
     var view = document.getElementById("view");
     var layout = document.getElementById("layout");
 
@@ -276,8 +278,11 @@
     }
 
     var home = NAV[user.role][0][0];
-    var allowed = NAV[user.role].concat(SHARED_NAV).map(function (p) { return p[0]; });
-    if (allowed.indexOf(route) === -1) { location.replace(home); return; } // block other roles' pages
+    var allowed = NAV[user.role].concat(SHARED_NAV).map(function (p) { return p[0]; })
+      .concat(EXTRA_ROUTES[user.role] || []);
+    if (allowed.indexOf(route) === -1 || typeof Views[route.slice(1)] !== "function") {
+      location.replace(home); return;                  // block other roles' pages and pages not loaded
+    }
 
     document.getElementById("user-name").textContent = user.name;
     document.getElementById("user-role").textContent = user.group;
@@ -426,8 +431,37 @@
 
   window.addEventListener("hashchange", render);
 
-  // Shared helpers for the feature code added after the SRS is final
-  window.ClinicBook = { Store: Store, Clock: Clock, Outbox: Outbox, currentUser: currentUser, reqTag: reqTag, esc: esc, fmt: fmt, toast: toast, Views: Views, NAV: NAV, render: render };
+  /* ---------- Event bus: the only way features talk to each other ---------- */
+  // "booked" { slot, user } (A) · "canceled" { slot, user, ref } (D) · "rescheduled" { oldSlot, newSlot, user } (B)
+  var listeners = {};
+  function on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); }
+  function emit(name, data) {
+    (listeners[name] || []).forEach(function (fn) {
+      try { fn(data); } catch (err) { console.error("[ClinicBook] listener for " + name + " failed", err); }
+    });
+  }
+
+  /* ---------- Slot helpers (shared by F1, F3, F4, F6) ---------- */
+  function slotById(id) { return Store.get("slots", []).filter(function (s) { return s.id === id; })[0] || null; }
+  function saveSlots(slots) { Store.set("slots", slots); }
+  function slotDate(s) { return new Date(s.date + "T" + s.time); }
+  function hoursUntil(s) { return (slotDate(s) - Clock.now()) / 3600000; }
+  function canChangeOnline(s) { return hoursUntil(s) >= CLINIC_INFO.cutoffHours; }        // BR-01
+  function freeSlotsOfType(typeId) {                                                       // R01 + BR-03
+    var now = Clock.now(), limit = new Date(now.getTime() + CLINIC_INFO.windowDays * 86400000);
+    return Store.get("slots", []).filter(function (s) {
+      var at = slotDate(s);
+      return s.typeId === typeId && !s.booked && !s.canceled && at > now && at <= limit;
+    }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+  }
+  function typeOf(s) { return APPOINTMENT_TYPES.filter(function (t) { return t.id === s.typeId; })[0] || null; }
+  function clinicianOf(s) { return DEMO_ACCOUNTS.filter(function (a) { return a.id === s.clinicianId; })[0] || null; }
+
+  // Shared helpers for the feature files
+  window.ClinicBook = { Store: Store, Clock: Clock, Outbox: Outbox, currentUser: currentUser, reqTag: reqTag,
+    esc: esc, fmt: fmt, toast: toast, Views: Views, NAV: NAV, render: render,
+    on: on, emit: emit, slotById: slotById, saveSlots: saveSlots, slotDate: slotDate, hoursUntil: hoursUntil,
+    canChangeOnline: canChangeOnline, freeSlotsOfType: freeSlotsOfType, typeOf: typeOf, clinicianOf: clinicianOf };
 
   showClock();
   render();
