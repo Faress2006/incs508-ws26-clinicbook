@@ -421,5 +421,5 @@
     canChangeOnline: canChangeOnline, freeSlotsOfType: freeSlotsOfType, typeOf: typeOf, clinicianOf: clinicianOf };
 
   showClock();
-  render();
+  document.addEventListener("DOMContentLoaded", render);   // draw after all <script> files (data, features) have run
 })();
