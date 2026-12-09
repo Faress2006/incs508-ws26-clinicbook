@@ -56,7 +56,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  // reqTag("R04") → small label linking to the traceability page
+  // reqTag("R01") → small label linking to the traceability page
   function reqTag(id) {
     return '<a class="req-tag" href="#trace" title="Requirement ' + id + '">' + id + "</a>";
   }
@@ -83,6 +83,8 @@
     clinician: [["#clinician-home", "My schedule"]]
   };
   var SHARED_NAV = [["#trace", "Requirement traceability"], ["#outbox", "Sent messages (simulated)"]];
+  // Pages a role may open by link even though they are not in its menu (B: change, D: reception info)
+  var EXTRA_ROUTES = { patient: ["#change-appointment", "#cannot-change-online"] };
 
   function renderNav(user, route) {
     var nav = document.getElementById("sidenav");
@@ -109,40 +111,38 @@
         "</ul></div></div></div>";
     },
     "my-appointments": function (u) {
-      var CB = window.ClinicBook;
-      var slots = CB.Store.get("slots", []);
-      var myBookings = slots.filter(function (s) { return s.booked && s.bookedBy === u.id && !s.canceled; });
-      var now = CB.Clock.now();
+      // R16: the signed-in patient's upcoming bookings only
+      var now = Clock.now();
+      var myBookings = Store.get("slots", []).filter(function (s) {
+        return s.booked && s.bookedBy === u.id && !s.canceled && slotDate(s) > now;
+      }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
 
       var rows = "";
       if (myBookings.length === 0) {
         rows = '<tr><td colspan="6" class="note">No upcoming appointments. <a href="#book">Book one now</a>.</td></tr>';
       } else {
-        myBookings.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
         myBookings.forEach(function (s) {
-          var type = APPOINTMENT_TYPES.filter(function (t) { return t.id === s.typeId; })[0];
-          var clin = DEMO_ACCOUNTS.filter(function (a) { return a.id === s.clinicianId; })[0];
-          var apptDate = new Date(s.date + "T" + s.time);
-          var hoursUntil = (apptDate - now) / 3600000;
-          var canCancel = hoursUntil >= 24;
-
+          var type = typeOf(s), clin = clinicianOf(s);
+          // ≥ cutoff: Cancel (D handles data-cancel) and Change (B handles data-change); < cutoff: reception info (D)
+          var action = canChangeOnline(s)
+            ? '<button class="btn btn-quiet" data-cancel="' + s.id + '">Cancel</button> ' + reqTag("R10") +
+              ' <button class="btn btn-quiet" data-change="' + s.id + '">Change</button> ' + reqTag("R19")
+            : '<a href="#cannot-change-online?slot=' + encodeURIComponent(s.id) + '">Contact reception</a> ' +
+              reqTag("R17") + " " + reqTag("R25");
           rows += "<tr>" +
-            "<td>" + CB.esc(s.date) + "</td>" +
-            "<td>" + CB.esc(s.time) + "</td>" +
-            "<td>" + CB.esc(type ? type.name : s.typeId) + "</td>" +
-            "<td>" + CB.esc(clin ? clin.name : "") + "</td>" +
-            "<td>" + CB.esc(s.bookingRef) + "</td>" +
-            "<td>" + (canCancel
-              ? '<button class="btn btn-quiet" data-cancel="' + s.id + '">Cancel ' + CB.reqTag("R10") + '</button>'
-              : '<span class="note">Contact reception ' + CB.reqTag("R10") + '</span>') +
-            "</td></tr>";
+            "<td>" + esc(s.date) + "</td>" +
+            "<td>" + esc(s.time) + "</td>" +
+            "<td>" + esc(type ? type.name : s.typeId) + "</td>" +
+            "<td>" + esc(clin ? clin.name : "") + "</td>" +
+            "<td>" + esc(s.bookingRef) + "</td>" +
+            "<td>" + action + "</td></tr>";
         });
       }
 
-      return "<h1>My Appointments " + CB.reqTag("R05") + "</h1>" +
+      return "<h1>My Appointments " + reqTag("R16") + "</h1>" +
         '<p><a href="#book" class="btn">Book new appointment</a></p>' +
         '<div class="table-wrap"><table>' +
-        "<thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Clinician</th><th>Reference</th><th>Action</th></tr></thead>" +
+        "<thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Clinician</th><th>Reference " + reqTag("R24") + "</th><th>Action</th></tr></thead>" +
         "<tbody>" + rows + "</tbody></table></div>";
     },
 
@@ -169,14 +169,9 @@
 
       if (!selectedType) return html + '<p class="note">Select an appointment type above to see available slots.</p>';
 
-      // Step 2: Show available slots for selected type (R01: from now until 30 days ahead)
+      // Step 2: free slots of the chosen type from now until CLINIC_INFO.windowDays ahead (R01, BR-03)
       var type = APPOINTMENT_TYPES.filter(function (t) { return t.id === selectedType; })[0];
-      var now = CB.Clock.now();
-      var limit = new Date(now.getTime() + 30 * 24 * 3600000);
-      var available = slots.filter(function (s) {
-        var at = new Date(s.date + "T" + s.time);
-        return s.typeId === selectedType && !s.booked && !s.canceled && at > now && at <= limit;
-      });
+      var available = freeSlotsOfType(selectedType);
 
       // Group by date
       var byDate = {};
@@ -189,12 +184,12 @@
       html += "<h2>2. Pick a slot " + CB.reqTag("R01") + " " + CB.reqTag("R02") + "</h2>";
 
       if (dates.length === 0) {
-        html += '<p class="note">No available slots for this type in the next 30 days.</p>';
+        html += '<p class="note">No free slots for this type in the next ' + CLINIC_INFO.windowDays + " days.</p>";
       } else {
         html += '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Clinician</th><th></th></tr></thead><tbody>';
         dates.forEach(function (date) {
           byDate[date].forEach(function (s) {
-            var clin = DEMO_ACCOUNTS.filter(function (a) { return a.id === s.clinicianId; })[0];
+            var clin = clinicianOf(s);
             var isSelected = s.id === selectedSlot;
             html += "<tr" + (isSelected ? ' style="background:var(--accent-soft)"' : "") + ">" +
               "<td>" + CB.esc(s.date) + "</td>" +
@@ -207,11 +202,13 @@
         html += "</tbody></table></div>";
       }
 
-      // Step 3: Review and confirm
+      // Step 3: Review (date, time, type, clinician) and confirm (R03)
       if (selectedSlot) {
-        var chosen = slots.filter(function (s) { return s.id === selectedSlot; })[0];
-        if (chosen && !chosen.booked) {
-          var chosenClin = DEMO_ACCOUNTS.filter(function (a) { return a.id === chosen.clinicianId; })[0];
+        var chosen = slotById(selectedSlot);
+        if (chosen && chosen.booked) {
+          html += '<p class="note">' + SLOT_TAKEN_MSG + " " + CB.reqTag("R02") + "</p>";   // R02
+        } else if (chosen) {
+          var chosenClin = clinicianOf(chosen);
           html += "<h2>3. Review and confirm " + CB.reqTag("R03") + "</h2>" +
             '<div class="slot" style="border-color:var(--accent)">' +
             "<p><strong>Date:</strong> " + CB.esc(chosen.date) + "</p>" +
@@ -232,25 +229,44 @@
       return "<h1>My schedule</h1><p>" + esc(u.name) + ", " + esc(u.group) + "</p>" + slot("Clinician features", "clinician");
     },
     trace: function () {
-      var filled = REQUIREMENTS.filter(function (r) { return r.text; }).length;
+      // SRS v2.0 status per requirement (filled by E in data.js): new / modified / unchanged / deleted
+      var DELETED_ROW = ' style="color:var(--ink-soft)"';
+      var STRIKE = ' style="text-decoration:line-through"';
+      var LABEL = 'display:inline-block;font-size:.75rem;font-weight:700;border-radius:4px;padding:0 .35rem;';
+      function statusCell(status) {
+        if (status === "deleted") return '<span style="' + LABEL + 'border:1px solid var(--ink-soft)">deleted in v2.0</span>';
+        if (status === "new") return '<span style="' + LABEL + 'background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)">new</span>';
+        return esc(status);
+      }
+      function strikeIf(deleted, html) { return deleted ? "<span" + STRIKE + ">" + html + "</span>" : html; }
+
+      var active = REQUIREMENTS.filter(function (r) { return (r.status || "") !== "deleted"; }).length;
       var rows = REQUIREMENTS.map(function (r) {
-        return "<tr><td><strong>" + r.id + "</strong></td><td>" + (esc(r.text) || '<span class="status-open">From SRS</span>') +
-          "</td><td>" + esc(r.type) + "</td><td>" + esc(r.feature) + "</td><td>" +
-          (r.where ? '<a href="' + esc(r.where) + '">Open</a>' : '<span class="status-open">Not built yet</span>') +
-          "</td><td>" + esc(r.howToDemo) + "</td></tr>";
+        var status = r.status || "", del = status === "deleted";
+        return "<tr" + (del ? DELETED_ROW : "") + "><td><strong>" + strikeIf(del, esc(r.id)) + "</strong></td>" +
+          "<td>" + strikeIf(del, esc(r.text) || '<span class="status-open">From SRS</span>') + "</td>" +
+          "<td>" + esc(r.type) + "</td><td>" + esc(r.feature) + "</td><td>" + statusCell(status) + "</td>" +
+          "<td>" + (r.where ? esc(r.where) : '<span class="status-open">Not built yet</span>') + "</td>" +
+          "<td>" + esc(r.howToDemo) + "</td></tr>";
       }).join("");
       var feats = FEATURES.map(function (f) {
-        return "<tr><td><strong>" + f.id + "</strong></td><td>" + (esc(f.name) || '<span class="status-open">From SRS</span>') + "</td><td>" + esc(f.description) + "</td></tr>";
+        return "<tr" + (f.deleted ? DELETED_ROW : "") + "><td><strong>" + strikeIf(f.deleted, esc(f.id)) + "</strong></td>" +
+          "<td>" + strikeIf(f.deleted, esc(f.name) || '<span class="status-open">From SRS</span>') +
+          (f.deleted ? " " + statusCell("deleted") : "") + "</td><td>" + esc(f.description) + "</td></tr>";
       }).join("");
       return "<h1>Requirement traceability</h1>" +
-        "<p>Each requirement from the SRS, and where it is demonstrated in this prototype. " + filled + " of 15 filled in.</p>" +
+        "<p>Each requirement from the SRS v2.0, its status in this version, and where it is demonstrated in this prototype. " +
+        REQUIREMENTS.length + " requirements, " + active + " active.</p>" +
         "<h2>Features</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Feature</th><th>Description</th></tr></thead><tbody>" + feats + "</tbody></table></div>" +
-        "<h2>Requirements</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Feature</th><th>In prototype</th><th>How to demonstrate</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+        "<h2>Requirements</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Feature</th><th>Status (v2.0)</th><th>In prototype</th><th>How to demonstrate</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
     },
-    outbox: function () {
-      var list = Outbox.all();
-      if (!list.length) return "<h1>Sent messages (simulated)</h1><p>No messages yet. Messages the system sends (for example reminders) appear here instead of going to a real inbox or phone.</p>";
-      return "<h1>Sent messages (simulated)</h1><div class=\"table-wrap\"><table><thead><tr><th>When</th><th>To</th><th>Channel</th><th>Message</th></tr></thead><tbody>" +
+    outbox: function (u) {
+      // R18 (and R14): show only messages sent to the signed-in user
+      var list = Outbox.all().filter(function (m) { return u && m.to === u.id; });
+      var head = "<h1>Sent messages (simulated)</h1>" +
+        '<p class="note">Only messages sent to you are shown. ' + reqTag("R18") + "</p>";
+      if (!list.length) return head + "<p>No messages yet. Messages the system sends (for example reminders) appear here instead of going to a real inbox or phone.</p>";
+      return head + "<div class=\"table-wrap\"><table><thead><tr><th>When</th><th>To</th><th>Channel</th><th>Message</th></tr></thead><tbody>" +
         list.map(function (m) {
           var who = DEMO_ACCOUNTS.filter(function (a) { return a.id === m.to; })[0];
           return "<tr><td>" + fmt(new Date(m.at)) + "</td><td>" + esc(who ? who.name : m.to) + "</td><td>" + esc(m.channel) +
@@ -262,7 +278,7 @@
   /* ---------- Router ---------- */
   function render() {
     var user = currentUser();
-    var route = location.hash || "";
+    var route = (location.hash || "").split("?")[0];   // "#change-appointment?slot=x" → "#change-appointment"
     var view = document.getElementById("view");
     var layout = document.getElementById("layout");
 
@@ -276,8 +292,11 @@
     }
 
     var home = NAV[user.role][0][0];
-    var allowed = NAV[user.role].concat(SHARED_NAV).map(function (p) { return p[0]; });
-    if (allowed.indexOf(route) === -1) { location.replace(home); return; } // block other roles' pages
+    var allowed = NAV[user.role].concat(SHARED_NAV).map(function (p) { return p[0]; })
+      .concat(EXTRA_ROUTES[user.role] || []);
+    if (allowed.indexOf(route) === -1 || typeof Views[route.slice(1)] !== "function") {
+      location.replace(home); return;                  // block other roles' pages and pages not loaded
+    }
 
     document.getElementById("user-name").textContent = user.name;
     document.getElementById("user-role").textContent = user.group;
@@ -314,92 +333,37 @@
       return;
     }
 
-    // Confirm booking (F1 → R03, R02)
+    // Confirm booking (F1 → R02, R03, R24)
     var confirmBtn = e.target.closest("[data-confirm-booking]");
     if (confirmBtn) {
       var slotId = confirmBtn.getAttribute("data-confirm-booking");
-      var slots = Store.get("slots", []);
-      var slot = null;
-      for (var i = 0; i < slots.length; i++) {
-        if (slots[i].id === slotId) { slot = slots[i]; break; }
-      }
+      var user = currentUser();
+      if (!user) { render(); return; }
+      var slots = Store.get("slots", []);               // re-read: another tab may have booked it (R02)
+      var slot = slots.filter(function (s) { return s.id === slotId; })[0];
       if (!slot) { toast("Slot not found"); return; }
 
-      // R02: prevent double booking
+      // R02: only the first confirmation succeeds
       if (slot.booked) {
-        toast("This slot was just booked by someone else!");
+        toast(SLOT_TAKEN_MSG);
+        Store.set("selectedSlot", "");
         render();
         return;
       }
 
-      var user = currentUser();
       slot.booked = true;
       slot.bookedBy = user.id;
-      slot.bookingRef = "CB-" + Date.now().toString(36).toUpperCase();
-      Store.set("slots", slots);
+      slot.bookingRef = newReference();                 // R24
+      slot.bookedAt = Clock.now().toISOString();
+      saveSlots(slots);
       Store.set("selectedType", "");
       Store.set("selectedSlot", "");
-
-      // R04: send confirmation email (simulated)
-      var type = APPOINTMENT_TYPES.filter(function (t) { return t.id === slot.typeId; })[0];
-      Outbox.send(user.id, "email", "Booking Confirmed: " + slot.bookingRef,
-        "Your " + (type ? type.name : "") + " appointment on " + slot.date + " at " + slot.time + " is confirmed. Reference: " + slot.bookingRef);
-
-      // Schedule reminders (F3 — stored for the reminder system)
-      var reminders = Store.get("reminders", []);
-      reminders.push({ slotId: slot.id, userId: user.id, type: "48h", sent: false });
-      reminders.push({ slotId: slot.id, userId: user.id, type: "2h", sent: false });
-      Store.set("reminders", reminders);
-
-      toast("Appointment booked! Ref: " + slot.bookingRef);
-      location.hash = "#my-appointments";
-      render();
+      emit("booked", { slot: slot, user: user });       // F3 (C) creates the reminders
+      toast("Appointment booked. Reference: " + slot.bookingRef);
+      location.hash = "#my-appointments";               // hashchange renders the page
       return;
     }
-
-    // Cancel appointment (F4 — R10, R11)
-    var cancelBtn = e.target.closest("[data-cancel]");
-    if (cancelBtn) {
-      var cancelId = cancelBtn.getAttribute("data-cancel");
-      var allSlots = Store.get("slots", []);
-      var target = null;
-      for (var j = 0; j < allSlots.length; j++) {
-        if (allSlots[j].id === cancelId) { target = allSlots[j]; break; }
-      }
-      if (!target) return;
-
-      // R10: check 24h rule
-      var apptTime = new Date(target.date + "T" + target.time);
-      var hoursLeft = (apptTime - Clock.now()) / 3600000;
-      if (hoursLeft < 24) {
-        toast("Less than 24 hours — please contact reception.");
-        return;
-      }
-
-      if (!confirm("Cancel your appointment on " + target.date + " at " + target.time + "?")) return;
-
-      // R11: release the slot
-      target.booked = false;
-      target.bookedBy = null;
-      target.canceled = false; // slot is free again
-      var ref = target.bookingRef;
-      target.bookingRef = null;
-      Store.set("slots", allSlots);
-
-      // R09: stop pending reminders
-      var rems = Store.get("reminders", []);
-      rems = rems.filter(function (r) { return r.slotId !== cancelId; });
-      Store.set("reminders", rems);
-
-      // R11: cancellation confirmation
-      var usr = currentUser();
-      Outbox.send(usr.id, "email", "Appointment Canceled: " + ref,
-        "Your appointment on " + target.date + " at " + target.time + " has been canceled. The slot is now available for others.");
-
-      toast("Appointment canceled. Slot released.");
-      render();
-      return;
-    }
+    // Cancel (data-cancel) is handled by f4-cancellation.js (D), Change (data-change) by f6-rescheduling.js (B).
   });
   document.getElementById("logout").addEventListener("click", function () {
     Store.set("session", null); location.hash = ""; render();
@@ -431,9 +395,47 @@
 
   window.addEventListener("hashchange", render);
 
-  // Shared helpers for the feature code added after the SRS is final
-  window.ClinicBook = { Store: Store, Clock: Clock, Outbox: Outbox, currentUser: currentUser, reqTag: reqTag, esc: esc, fmt: fmt, toast: toast, Views: Views, NAV: NAV, render: render };
+  /* ---------- Event bus: the only way features talk to each other ---------- */
+  // "booked" { slot, user } (A) · "canceled" { slot, user, ref } (D) · "rescheduled" { oldSlot, newSlot, user } (B)
+  var listeners = {};
+  function on(name, fn) { (listeners[name] = listeners[name] || []).push(fn); }
+  function emit(name, data) {
+    (listeners[name] || []).forEach(function (fn) {
+      try { fn(data); } catch (err) { console.error("[ClinicBook] listener for " + name + " failed", err); }
+    });
+  }
+
+  /* ---------- Slot helpers (shared by F1, F3, F4, F6) ---------- */
+  function slotById(id) { return Store.get("slots", []).filter(function (s) { return s.id === id; })[0] || null; }
+  function saveSlots(slots) { Store.set("slots", slots); }
+  function slotDate(s) { return new Date(s.date + "T" + s.time); }
+  function hoursUntil(s) { return (slotDate(s) - Clock.now()) / 3600000; }
+  function canChangeOnline(s) { return hoursUntil(s) >= CLINIC_INFO.cutoffHours; }        // BR-01
+  function freeSlotsOfType(typeId) {                                                       // R01 + BR-03
+    var now = Clock.now(), limit = new Date(now.getTime() + CLINIC_INFO.windowDays * 86400000);
+    return Store.get("slots", []).filter(function (s) {
+      var at = slotDate(s);
+      return s.typeId === typeId && !s.booked && !s.canceled && at > now && at <= limit;
+    }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+  }
+  function typeOf(s) { return APPOINTMENT_TYPES.filter(function (t) { return t.id === s.typeId; })[0] || null; }
+  function clinicianOf(s) { return DEMO_ACCOUNTS.filter(function (a) { return a.id === s.clinicianId; })[0] || null; }
+
+  /* ---------- Booking (F1) ---------- */
+  var SLOT_TAKEN_MSG = "This slot is no longer free. Please choose another one.";   // R02
+  function newReference() {                                                          // R24: unique reference
+    var base = "CB-" + Date.now().toString(36).toUpperCase(), ref = base, n = 2;
+    var used = Store.get("slots", []).map(function (s) { return s.bookingRef; });
+    while (used.indexOf(ref) !== -1) { ref = base + "-" + n++; }
+    return ref;
+  }
+
+  // Shared helpers for the feature files
+  window.ClinicBook = { Store: Store, Clock: Clock, Outbox: Outbox, currentUser: currentUser, reqTag: reqTag,
+    esc: esc, fmt: fmt, toast: toast, Views: Views, NAV: NAV, render: render,
+    on: on, emit: emit, slotById: slotById, saveSlots: saveSlots, slotDate: slotDate, hoursUntil: hoursUntil,
+    canChangeOnline: canChangeOnline, freeSlotsOfType: freeSlotsOfType, typeOf: typeOf, clinicianOf: clinicianOf };
 
   showClock();
-  render();
+  document.addEventListener("DOMContentLoaded", render);   // draw after all <script> files (data, features) have run
 })();
