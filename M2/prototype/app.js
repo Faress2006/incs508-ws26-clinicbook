@@ -244,10 +244,13 @@
         "<h2>Features</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Feature</th><th>Description</th></tr></thead><tbody>" + feats + "</tbody></table></div>" +
         "<h2>Requirements</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Feature</th><th>In prototype</th><th>How to demonstrate</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
     },
-    outbox: function () {
-      var list = Outbox.all();
-      if (!list.length) return "<h1>Sent messages (simulated)</h1><p>No messages yet. Messages the system sends (for example reminders) appear here instead of going to a real inbox or phone.</p>";
-      return "<h1>Sent messages (simulated)</h1><div class=\"table-wrap\"><table><thead><tr><th>When</th><th>To</th><th>Channel</th><th>Message</th></tr></thead><tbody>" +
+    outbox: function (u) {
+      // R18 (and R14): show only messages sent to the signed-in user
+      var list = Outbox.all().filter(function (m) { return u && m.to === u.id; });
+      var head = "<h1>Sent messages (simulated)</h1>" +
+        '<p class="note">Only messages sent to you are shown. ' + reqTag("R18") + "</p>";
+      if (!list.length) return head + "<p>No messages yet. Messages the system sends (for example reminders) appear here instead of going to a real inbox or phone.</p>";
+      return head + "<div class=\"table-wrap\"><table><thead><tr><th>When</th><th>To</th><th>Channel</th><th>Message</th></tr></thead><tbody>" +
         list.map(function (m) {
           var who = DEMO_ACCOUNTS.filter(function (a) { return a.id === m.to; })[0];
           return "<tr><td>" + fmt(new Date(m.at)) + "</td><td>" + esc(who ? who.name : m.to) + "</td><td>" + esc(m.channel) +
