@@ -111,7 +111,7 @@
       .filter(function (r) { return r.userId === u.id && r.sendAt; })
       .sort(function (a, b) { return new Date(a.sendAt) - new Date(b.sendAt); });
 
-    var intro = "<p>Reminders are sent automatically by email 48 hours and 2 hours before your appointment. " +
+    var intro = "<p>Reminders are sent automatically by email " + INFO.reminderHours.join(" hours and ") + " hours before your appointment. "  +
       "If you book later than that, the reminder whose time has already passed is not sent.</p>" +
       '<p class="note">See <a href="#outbox">Sent Messages</a> for the actual reminder emails.</p>';
 
