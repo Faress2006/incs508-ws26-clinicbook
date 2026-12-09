@@ -111,40 +111,38 @@
         "</ul></div></div></div>";
     },
     "my-appointments": function (u) {
-      var CB = window.ClinicBook;
-      var slots = CB.Store.get("slots", []);
-      var myBookings = slots.filter(function (s) { return s.booked && s.bookedBy === u.id && !s.canceled; });
-      var now = CB.Clock.now();
+      // R16: the signed-in patient's upcoming bookings only
+      var now = Clock.now();
+      var myBookings = Store.get("slots", []).filter(function (s) {
+        return s.booked && s.bookedBy === u.id && !s.canceled && slotDate(s) > now;
+      }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
 
       var rows = "";
       if (myBookings.length === 0) {
         rows = '<tr><td colspan="6" class="note">No upcoming appointments. <a href="#book">Book one now</a>.</td></tr>';
       } else {
-        myBookings.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
         myBookings.forEach(function (s) {
-          var type = APPOINTMENT_TYPES.filter(function (t) { return t.id === s.typeId; })[0];
-          var clin = DEMO_ACCOUNTS.filter(function (a) { return a.id === s.clinicianId; })[0];
-          var apptDate = new Date(s.date + "T" + s.time);
-          var hoursUntil = (apptDate - now) / 3600000;
-          var canCancel = hoursUntil >= 24;
-
+          var type = typeOf(s), clin = clinicianOf(s);
+          // ≥ cutoff: Cancel (D handles data-cancel) and Change (B handles data-change); < cutoff: reception info (D)
+          var action = canChangeOnline(s)
+            ? '<button class="btn btn-quiet" data-cancel="' + s.id + '">Cancel</button> ' + reqTag("R10") +
+              ' <button class="btn btn-quiet" data-change="' + s.id + '">Change</button> ' + reqTag("R19")
+            : '<a href="#cannot-change-online?slot=' + encodeURIComponent(s.id) + '">Contact reception</a> ' +
+              reqTag("R17") + " " + reqTag("R25");
           rows += "<tr>" +
-            "<td>" + CB.esc(s.date) + "</td>" +
-            "<td>" + CB.esc(s.time) + "</td>" +
-            "<td>" + CB.esc(type ? type.name : s.typeId) + "</td>" +
-            "<td>" + CB.esc(clin ? clin.name : "") + "</td>" +
-            "<td>" + CB.esc(s.bookingRef) + "</td>" +
-            "<td>" + (canCancel
-              ? '<button class="btn btn-quiet" data-cancel="' + s.id + '">Cancel ' + CB.reqTag("R10") + '</button>'
-              : '<span class="note">Contact reception ' + CB.reqTag("R10") + '</span>') +
-            "</td></tr>";
+            "<td>" + esc(s.date) + "</td>" +
+            "<td>" + esc(s.time) + "</td>" +
+            "<td>" + esc(type ? type.name : s.typeId) + "</td>" +
+            "<td>" + esc(clin ? clin.name : "") + "</td>" +
+            "<td>" + esc(s.bookingRef) + "</td>" +
+            "<td>" + action + "</td></tr>";
         });
       }
 
-      return "<h1>My Appointments " + CB.reqTag("R05") + "</h1>" +
+      return "<h1>My Appointments " + reqTag("R16") + "</h1>" +
         '<p><a href="#book" class="btn">Book new appointment</a></p>' +
         '<div class="table-wrap"><table>' +
-        "<thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Clinician</th><th>Reference</th><th>Action</th></tr></thead>" +
+        "<thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Clinician</th><th>Reference " + reqTag("R24") + "</th><th>Action</th></tr></thead>" +
         "<tbody>" + rows + "</tbody></table></div>";
     },
 
@@ -346,50 +344,7 @@
       location.hash = "#my-appointments";               // hashchange renders the page
       return;
     }
-
-    // Cancel appointment (F4 — R10, R11)
-    var cancelBtn = e.target.closest("[data-cancel]");
-    if (cancelBtn) {
-      var cancelId = cancelBtn.getAttribute("data-cancel");
-      var allSlots = Store.get("slots", []);
-      var target = null;
-      for (var j = 0; j < allSlots.length; j++) {
-        if (allSlots[j].id === cancelId) { target = allSlots[j]; break; }
-      }
-      if (!target) return;
-
-      // R10: check 24h rule
-      var apptTime = new Date(target.date + "T" + target.time);
-      var hoursLeft = (apptTime - Clock.now()) / 3600000;
-      if (hoursLeft < 24) {
-        toast("Less than 24 hours — please contact reception.");
-        return;
-      }
-
-      if (!confirm("Cancel your appointment on " + target.date + " at " + target.time + "?")) return;
-
-      // R11: release the slot
-      target.booked = false;
-      target.bookedBy = null;
-      target.canceled = false; // slot is free again
-      var ref = target.bookingRef;
-      target.bookingRef = null;
-      Store.set("slots", allSlots);
-
-      // R09: stop pending reminders
-      var rems = Store.get("reminders", []);
-      rems = rems.filter(function (r) { return r.slotId !== cancelId; });
-      Store.set("reminders", rems);
-
-      // R11: cancellation confirmation
-      var usr = currentUser();
-      Outbox.send(usr.id, "email", "Appointment Canceled: " + ref,
-        "Your appointment on " + target.date + " at " + target.time + " has been canceled. The slot is now available for others.");
-
-      toast("Appointment canceled. Slot released.");
-      render();
-      return;
-    }
+    // Cancel (data-cancel) is handled by f4-cancellation.js (D), Change (data-change) by f6-rescheduling.js (B).
   });
   document.getElementById("logout").addEventListener("click", function () {
     Store.set("session", null); location.hash = ""; render();
