@@ -56,7 +56,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  // reqTag("R04") → small label linking to the traceability page
+  // reqTag("R01") → small label linking to the traceability page
   function reqTag(id) {
     return '<a class="req-tag" href="#trace" title="Requirement ' + id + '">' + id + "</a>";
   }
@@ -339,11 +339,6 @@
       Store.set("slots", slots);
       Store.set("selectedType", "");
       Store.set("selectedSlot", "");
-
-      // R04: send confirmation email (simulated)
-      var type = APPOINTMENT_TYPES.filter(function (t) { return t.id === slot.typeId; })[0];
-      Outbox.send(user.id, "email", "Booking Confirmed: " + slot.bookingRef,
-        "Your " + (type ? type.name : "") + " appointment on " + slot.date + " at " + slot.time + " is confirmed. Reference: " + slot.bookingRef);
 
       // Schedule reminders (F3 — stored for the reminder system)
       var reminders = Store.get("reminders", []);
