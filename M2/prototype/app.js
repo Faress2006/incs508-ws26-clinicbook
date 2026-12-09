@@ -229,20 +229,36 @@
       return "<h1>My schedule</h1><p>" + esc(u.name) + ", " + esc(u.group) + "</p>" + slot("Clinician features", "clinician");
     },
     trace: function () {
-      var filled = REQUIREMENTS.filter(function (r) { return r.text; }).length;
+      // SRS v2.0 status per requirement (filled by E in data.js): new / modified / unchanged / deleted
+      var DELETED_ROW = ' style="color:var(--ink-soft)"';
+      var STRIKE = ' style="text-decoration:line-through"';
+      var LABEL = 'display:inline-block;font-size:.75rem;font-weight:700;border-radius:4px;padding:0 .35rem;';
+      function statusCell(status) {
+        if (status === "deleted") return '<span style="' + LABEL + 'border:1px solid var(--ink-soft)">deleted in v2.0</span>';
+        if (status === "new") return '<span style="' + LABEL + 'background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)">new</span>';
+        return esc(status);
+      }
+      function strikeIf(deleted, html) { return deleted ? "<span" + STRIKE + ">" + html + "</span>" : html; }
+
+      var active = REQUIREMENTS.filter(function (r) { return (r.status || "") !== "deleted"; }).length;
       var rows = REQUIREMENTS.map(function (r) {
-        return "<tr><td><strong>" + r.id + "</strong></td><td>" + (esc(r.text) || '<span class="status-open">From SRS</span>') +
-          "</td><td>" + esc(r.type) + "</td><td>" + esc(r.feature) + "</td><td>" +
-          (r.where ? '<a href="' + esc(r.where) + '">Open</a>' : '<span class="status-open">Not built yet</span>') +
-          "</td><td>" + esc(r.howToDemo) + "</td></tr>";
+        var status = r.status || "", del = status === "deleted";
+        return "<tr" + (del ? DELETED_ROW : "") + "><td><strong>" + strikeIf(del, esc(r.id)) + "</strong></td>" +
+          "<td>" + strikeIf(del, esc(r.text) || '<span class="status-open">From SRS</span>') + "</td>" +
+          "<td>" + esc(r.type) + "</td><td>" + esc(r.feature) + "</td><td>" + statusCell(status) + "</td>" +
+          "<td>" + (r.where ? esc(r.where) : '<span class="status-open">Not built yet</span>') + "</td>" +
+          "<td>" + esc(r.howToDemo) + "</td></tr>";
       }).join("");
       var feats = FEATURES.map(function (f) {
-        return "<tr><td><strong>" + f.id + "</strong></td><td>" + (esc(f.name) || '<span class="status-open">From SRS</span>') + "</td><td>" + esc(f.description) + "</td></tr>";
+        return "<tr" + (f.deleted ? DELETED_ROW : "") + "><td><strong>" + strikeIf(f.deleted, esc(f.id)) + "</strong></td>" +
+          "<td>" + strikeIf(f.deleted, esc(f.name) || '<span class="status-open">From SRS</span>') +
+          (f.deleted ? " " + statusCell("deleted") : "") + "</td><td>" + esc(f.description) + "</td></tr>";
       }).join("");
       return "<h1>Requirement traceability</h1>" +
-        "<p>Each requirement from the SRS, and where it is demonstrated in this prototype. " + filled + " of 15 filled in.</p>" +
+        "<p>Each requirement from the SRS v2.0, its status in this version, and where it is demonstrated in this prototype. " +
+        REQUIREMENTS.length + " requirements, " + active + " active.</p>" +
         "<h2>Features</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Feature</th><th>Description</th></tr></thead><tbody>" + feats + "</tbody></table></div>" +
-        "<h2>Requirements</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Feature</th><th>In prototype</th><th>How to demonstrate</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+        "<h2>Requirements</h2><div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Feature</th><th>Status (v2.0)</th><th>In prototype</th><th>How to demonstrate</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
     },
     outbox: function (u) {
       // R18 (and R14): show only messages sent to the signed-in user
